@@ -51,3 +51,13 @@ def test_fee_is_whole_cents():
 def test_espresso_is_300_cents():
     _, payment, _ = buy("espresso")
     assert payment["amount_cents"] == 300
+
+
+@pytest.mark.parametrize("items, cents", [
+    (("oat-latte", "blueberry-muffin", "choc-cookie"), 1059),  # Bean & Bloom: receipt $10.59, dashboard $10.58
+    (("oat-latte",), 485),                                     # old float code recorded 484
+    (("oat-latte", "blueberry-muffin", "espresso"), 1140),     # old float code recorded 1139
+])
+def test_cart_total_is_exact_in_cents(items, cents):
+    _, payment, _ = buy(*items)
+    assert payment["amount_cents"] == cents
